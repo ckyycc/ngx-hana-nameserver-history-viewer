@@ -1,8 +1,9 @@
 # ngx-hana-nameserver-history-viewer
 
-[![npm](https://img.shields.io/npm/v/ngx-hana-nameserver-history-viewer.svg?style=flat-square)](https://www.npmjs.com/package/ngx-hana-nameserver-history-viewer) [![npm downloads](https://img.shields.io/npm/dm/ngx-hana-nameserver-history-viewer.svg)](https://www.npmjs.com/package/ngx-hana-nameserver-history-viewer) [![Travis](https://img.shields.io/travis/ckyycc/ngx-hana-nameserver-history-viewer.svg?style=flat-square)](https://travis-ci.com/ckyycc/ngx-hana-nameserver-history-viewer) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/blob/master/LICENSE)
+[![npm](https://img.shields.io/npm/v/ngx-hana-nameserver-history-viewer.svg?style=flat-square)](https://www.npmjs.com/package/ngx-hana-nameserver-history-viewer) [![npm downloads](https://img.shields.io/npm/dm/ngx-hana-nameserver-history-viewer.svg)](https://www.npmjs.com/package/ngx-hana-nameserver-history-viewer) [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/blob/master/LICENSE)
 
-An Angular 21 module of SAP HANA nameserver history viewer. Supports MDC, different timezone and zoom-in.\
+An Angular 22 module of SAP HANA nameserver history viewer. Supports MDC, different timezone and zoom-in.\
+For Angular 21 support please use version ([v21.1.3](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/tree/21.1.3)).\
 For Angular 13 support please use version ([v1.2.1](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/tree/1.2.1))
 For Angular 7 support please use versions ([v1.1.1](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/tree/1.1.1) ~ [v1.1.3](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/tree/1.1.3) ).\
 For Angular 6 support please use older versions (<= [v1.0.15](https://github.com/ckyycc/ngx-hana-nameserver-history-viewer/tree/1.0.15) ).
@@ -47,22 +48,33 @@ import 'nshviewer-angular-datetime-picker/assets/style/picker.min.css';
 
 ## Usage
 
-### Importing The 'ngx-hana-nameserver-history-viewer' Module
+> Since v22 the library is **standalone** (Angular 22). Register the providers once in your app config, then import the standalone `NameServerHistoryComponent` wherever you use it. (The old `NameserverHistoryModule` NgModule no longer exists.)
+
+### 1. Register the providers (app config / bootstrap)
 ```TypeScript
-//Import the library
-import { NameserverHistoryModule } from 'ngx-hana-nameserver-history-viewer';
+import { ApplicationConfig } from '@angular/core';
+import { provideNshViewer } from 'ngx-hana-nameserver-history-viewer';
 
-@NgModule({
-  declarations: [...],
-  imports: [
-    NameserverHistoryModule, // Include the library in the imports section
-    ...
-  ],
-  providers: [],
-  bootstrap: [...]
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideNshViewer(), // wires the date-time picker dependencies
+    // ...other providers
+  ]
+};
+```
+
+### 2. Import the component where you render it
+```TypeScript
+import { Component } from '@angular/core';
+import { NameServerHistoryComponent } from 'ngx-hana-nameserver-history-viewer';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [NameServerHistoryComponent], // include the standalone component
+  templateUrl: './app.component.html',
 })
-export class AppModule { }
-
+export class AppComponent {}
 ```
 ### Enabling nameserver history viewer
 ```HTML
@@ -89,9 +101,17 @@ autoDisplay | Display the chart automatically if [fileBuffer] is set | [autoDisp
 
 Todo
 ----
-* ~~Support Angular 13~~
+* ~~Support Angular 22~~
 * Reduce memory usage
 * ...
+
+## Changelog
+
+### v22.0.0
+- Upgraded to **Angular 22** — now requires **TypeScript 6.0+** and zone.js `^0.16`.
+- Companion peer dependencies bumped to `^22.0.0`: [ngx-dropdown-list](https://github.com/ckyycc/ngx-dropdown-list), [ngx-selection-table](https://github.com/ckyycc/ngx-selection-table) and [nshviewer-angular-datetime-picker](https://github.com/ckyycc/date-time-picker).
+- Unit tests migrated from Karma to Vitest.
+- Cleared all `npm audit` security advisories.
 
 ## License
  [MIT](/LICENSE)
