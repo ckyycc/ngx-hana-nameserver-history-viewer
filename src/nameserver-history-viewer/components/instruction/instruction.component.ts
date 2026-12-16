@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
   selector: 'instruction',
   templateUrl: './instruction.component.html',
   styleUrls: ['./instruction.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ CommonModule ]
 })
 

@@ -75,7 +75,7 @@ export function defaultTimezone(): string {
  * @returns get supported timezones from intl
  */
 export function supportedTimezones() {
-  const zones = Intl.supportedValuesOf('timeZone');
+  const zones = (Intl as any).supportedValuesOf('timeZone');
   // Combine Intl zones with Etc zones
   return [...zones, ...getEtcTimezones()];
 }
