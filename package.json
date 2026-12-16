@@ -1,6 +1,6 @@
 {
   "name": "ngx-hana-nameserver-history-viewer",
-  "version": "22.0.0",
+  "version": "22.0.1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -8,6 +8,7 @@
     "build:prod": "ng build --configuration=production",
     "build:deploy:qa": "node build-and-deploy.js qa",
     "build:deploy:prod": "node build-and-deploy.js prod",
+    "deploy:gh-pages": "ng build --configuration=production --base-href \"/ngx-hana-nameserver-history-viewer/\" && angular-cli-ghpages --dir=dist/ngx-hana-nameserver-history-viewer/browser",
     "test:watchless": "ng test --no-watch",
     "test": "ng test",
     "lint": "ng lint",

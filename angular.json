@@ -27,7 +27,9 @@
             "assets": [
               "src/assets"
             ],
-            "styles": [],
+            "styles": [
+              "node_modules/nshviewer-angular-datetime-picker/assets/style/picker.min.css"
+            ],
             "scripts": [],
             "allowedCommonJsDependencies": [
               "papaparse",

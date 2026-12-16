@@ -25,25 +25,17 @@ npm install ngx-hana-nameserver-history-viewer --save
 
 The library depends on [ngx-selection-table](https://github.com/ckyycc/ngx-selection-table), [ngx-dropdown-list](https://github.com/ckyycc/ngx-dropdown-list), [date-fns](https://github.com/date-fns/date-fns), [papaparse](https://github.com/mholt/PapaParse), [nshviewer-angular-datetime-picker](https://github.com/ckyycc/date-time-picker), [chart.js](https://github.com/chartjs/Chart.js).
 
-The only file required is the ng-pick-datetime `picker.min.css` file:
-
-##### 1. Include the `picker.min.css` file in the `angular.json` file:
+The only file required is the ng-pick-datetime `picker.min.css` file. Include it in the `styles` array of your `angular.json`:
 
 ```
 {
   ...
     "styles": [
-      "../node_modules/nshviewer-angular-datetime-picker/assets/style/picker.min.css",
+      "node_modules/nshviewer-angular-datetime-picker/assets/style/picker.min.css",
       ...
     ],
   ...
 }
-```
-
-##### 2. Or import the `picker.min.css` in your main.ts
-
-```TypeScript
-import 'nshviewer-angular-datetime-picker/assets/style/picker.min.css';
 ```
 
 ## Usage
