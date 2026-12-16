@@ -20,9 +20,13 @@
             "outputPath": "dist/ngx-hana-nameserver-history-viewer",
             "index": "src/demo/index.html",
             "browser": "src/demo/main.ts",
-            "polyfills": ["src/polyfills.ts"],
+            "polyfills": [
+              "src/polyfills.ts"
+            ],
             "tsConfig": "src/tsconfig.app.json",
-            "assets": ["src/assets"],
+            "assets": [
+              "src/assets"
+            ],
             "styles": [],
             "scripts": [],
             "allowedCommonJsDependencies": [
@@ -39,6 +43,11 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false
             }
           },
           "defaultConfiguration": "production"
@@ -59,15 +68,17 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": ["src/polyfills.ts"],
             "tsConfig": "src/tsconfig.spec.json",
-            "karmaConfig": "src/karma.conf.js",
-            "styles": [],
-            "scripts": [],
-            "assets": []
+            "runner": "vitest",
+            "buildTarget": ":build:testing",
+            "setupFiles": [
+              "src/test.ts"
+            ],
+            "reporters": [
+              "default"
+            ]
           }
         }
       }

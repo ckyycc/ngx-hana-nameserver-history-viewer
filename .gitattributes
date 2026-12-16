@@ -1,0 +1,3 @@
+# Normalize line endings: store text files with LF in the repo and check them
+# out with LF on every platform, so Windows checkouts don't introduce CRLF noise.
+* text=auto eol=lf

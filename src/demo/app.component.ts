@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {getAbbreviationAndOffset, getLocalStorage, getTimeZoneFromTopology, setLocalStorage, TimeZoneAbbrOffset, parseHostPortServices, parseTopologyJson} from './demo-util';
 import {DemoService} from './demo-service';
 import {Alert} from '../nameserver-history-viewer/types';
@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./app.component.scss'],
   standalone: true,
   imports: [ CommonModule, AlertComponent, DropdownListComponent, NameServerHistoryComponent ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [ DemoService ],
 })
 

@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, Input, Output, OnChanges, EventEmitter, SimpleChanges, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Input, Output, OnChanges, EventEmitter, SimpleChanges, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import { SelectionModel } from '@angular/cdk/collections';
 import {
   setChartHeight,
@@ -44,6 +44,7 @@ enum SearchType {
   styleUrls: [ './nameserver-history.component.scss' ],
   providers: [ FileService, ChartService, UIService ],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ CommonModule, AlertComponent, TimezoneSelectorComponent, TimeRangeSelectorComponent, ProgressBarComponent, PortSelectorComponent, InstructionComponent, FileDropInputComponent, SelectionTableComponent, OwlDateTimeModule, OwlNativeDateTimeModule ]
 })
 export class NameServerHistoryComponent implements OnChanges, AfterViewInit {

@@ -3,3 +3,5 @@ node_modules
 dist
 package-lock.json
 server
+# Vitest cache / browser-mode artifacts (screenshots, etc.)
+.vitest/

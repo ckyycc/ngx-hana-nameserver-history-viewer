@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'progress-bar',
@@ -18,6 +18,7 @@ import { Component, Input } from '@angular/core';
         </span>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [ CommonModule ]
 })
 
