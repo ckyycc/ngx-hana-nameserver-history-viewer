@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, Input, Output, OnChanges, EventEmitter, SimpleChanges, ViewChild, ChangeDetectionStrategy} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Input, Output, OnChanges, EventEmitter, SimpleChanges, ViewChild, ChangeDetectionStrategy, signal, WritableSignal} from '@angular/core';
 import { SelectionModel } from '@angular/cdk/collections';
 import {
   setChartHeight,
@@ -44,7 +44,7 @@ enum SearchType {
   styleUrls: [ './nameserver-history.component.scss' ],
   providers: [ FileService, ChartService, UIService ],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ CommonModule, AlertComponent, TimezoneSelectorComponent, TimeRangeSelectorComponent, ProgressBarComponent, PortSelectorComponent, InstructionComponent, FileDropInputComponent, SelectionTableComponent, OwlDateTimeModule, OwlNativeDateTimeModule ]
 })
 export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
@@ -105,7 +105,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   /**
    * selected name server history file
    */
-  file: File;
+  file = signal<File | undefined>(undefined);
 
   /**
    * time info of the name server history file
@@ -130,12 +130,12 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   /**
    * alert message content
    */
-  alertMessage: string;
+  alertMessage = signal<string | undefined>(undefined);
 
   /**
    * alert message type
    */
-  alertType: Alert;
+  alertType = signal<Alert | undefined>(undefined);
 
   /**
    * selected port
@@ -145,7 +145,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   /**
    * all the ports from the nameserver history file
    */
-  ports: Port[];
+  ports = signal<Port[] | undefined>(undefined);
 
   /**
    * selected time range
@@ -155,47 +155,47 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   /**
    * data source for the selection table (right part of the chart)
    */
-  tableSource: any[];
+  tableSource = signal<any[] | undefined>(undefined);
 
   /**
    * the progress for reading file
    */
-  readProgress = 0;
+  readProgress = signal(0);
 
   /**
    * selected/dropped file name (abbreviation), full file name will be shown via the tooltips
    */
-  abbreviatedFileName = 'or Drop File Here';
+  abbreviatedFileName = signal('or Drop File Here');
 
   /**
    * for the instruction step 4
    */
-  stepShowChart = false;
+  stepShowChart = signal(false);
 
   /**
    * control flag for showing the name server history chart
    */
-  showChartFlag: boolean;
+  showChartFlag = signal(false);
 
   /**
    * control flag for showing the file reading progress
    */
-  showReadFileProgress: boolean;
+  showReadFileProgress = signal(false);
 
   /**
    * control flag for "Load" ports button
    */
-  enableLoadPortsButton: boolean;
+  enableLoadPortsButton = signal(false);
 
   /**
    * control flag for enabling "Show" chart button
    */
-  enableShowChartButton: boolean;
+  enableShowChartButton = signal(false);
 
   /**
    * control flag for "Reset" chart button
    */
-  enableResetChartButton: boolean;
+  enableResetChartButton = signal(false);
 
   searchType = SearchType.searchAll;
 
@@ -247,8 +247,8 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   resetChart(): void {
     this._toggleItems([{id: HtmlElement.resetChartButton, status: false}]);
 
-    if (this.tableSource && this._selection) {
-      this.chartService.resetChart(this.tableSource, this._selection)
+    if (this.tableSource() && this._selection) {
+      this.chartService.resetChart(this.tableSource(), this._selection)
         .catch(e => this._showMessage(Alert.error, e));
     }
   }
@@ -262,7 +262,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
       {id: HtmlElement.resetChartButton, status: false},
       {id: HtmlElement.showChartButton, status: false}]);
 
-    this.stepShowChart = true;
+    this.stepShowChart.set(true);
 
     this._initChartEnv().then(() => {
       const selectedTime = this._selectedTimeRange;
@@ -270,10 +270,10 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
         this._showMessage(Alert.error, 'Time range is not correct.');
         return Promise.resolve();
       }
-      if (this.file) {
+      if (this.file()) {
         // it's time for displaying the reading progress bar
         this._toggleItems([{id: HtmlElement.readFileProgress, status: true}]);
-        return this._buildChartFromDataFile(this.file, selectedTime.startTime, selectedTime.endTime, this.port);
+        return this._buildChartFromDataFile(this.file(), selectedTime.startTime, selectedTime.endTime, this.port);
       }
       return Promise.resolve();
     }).catch(e => {
@@ -287,13 +287,13 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
    */
   loadPorts(): void {
     // do confirmation actions
-    if (this.file) {
+    if (this.file()) {
       // before start loading ports from file, display progress bar and disable the show chart button
       this._toggleItems([
         {id: HtmlElement.readFileProgress, status: true},
         {id: HtmlElement.showChartButton, status: false}
       ]);
-      this._readPortsFromFile(this.file);
+      this._readPortsFromFile(this.file());
     }
   }
 
@@ -303,12 +303,12 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   async fileSelected(event: any) {
     const selectedFile = getFileFromInput(event.target);
     if (selectedFile) {
-      if (!isSameFile(this.file, selectedFile)) {
+      if (!isSameFile(this.file(), selectedFile)) {
         // init port selector
         await this._initPortSelector().catch(e => this._showMessage(Alert.error, e));
 
-        this.file = selectedFile;
-        this.abbreviatedFileName = getAbbreviatedFileName(this.file.name);
+        this.file.set(selectedFile);
+        this.abbreviatedFileName.set(getAbbreviatedFileName(this.file().name));
         // after file has been selected, the show chart button needs to be enabled
         this._toggleItems([{id: HtmlElement.showChartButton, status: true}]);
       }
@@ -321,11 +321,11 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
   fileDropped(event: any) {
     getFileFromDrop(event)
       .then(file => {
-        if (!isSameFile(this.file, file)) {
+        if (!isSameFile(this.file(), file)) {
           // init port selector
-          this.file = file;
-          if (this.file) {
-            this.abbreviatedFileName = getAbbreviatedFileName(this.file.name);
+          this.file.set(file);
+          if (this.file()) {
+            this.abbreviatedFileName.set(getAbbreviatedFileName(this.file().name));
             // after file has been dropped, the show chart button needs to be enabled
             this._toggleItems([{id: HtmlElement.showChartButton, status: true}]);
           }
@@ -375,7 +375,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
       // not to switch port, because the relative port is displaying, no need to render twice.
       return;
     }
-    if (!this.file || !port || port.length === 0 || port.slice(1, 3) === '**') {
+    if (!this.file() || !port || port.length === 0 || port.slice(1, 3) === '**') {
       return;
     } else if (Object.keys(this.time).length > 1 && !getRealPorts(Object.keys(this.time).filter(key => this.time[key])).includes(port)) {
       this._showMessage(Alert.info, `Data of port:${port} is not loaded, please load the data first by clicking the "Show" button.`);
@@ -474,7 +474,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
    */
   private _readPortsFromFile(file: File): void {
     this.fileService.getPortsFromFile(file, (progress) => {
-      this.readProgress = progress;
+      this.readProgress.set(progress);
     }).then(ports => {
       return sleep(100).then(() => {
         return this._initPortSelector(ports);
@@ -496,7 +496,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
       endTime,
       selectedPort,
       this.timezone,
-      this.maxRowsLimitation, progress => this.readProgress = progress)
+      this.maxRowsLimitation, progress => this.readProgress.set(progress))
       .then(result => {
         // parsing done
         const beginTime = new Date();
@@ -546,16 +546,16 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
       // initialization for ngx-select
       if (ports != null && ports.length > 1) {
         // MDC, remove default '0000' port
-        this.ports = generatePorts(getRealPorts(ports), selectedPort);
+        this.ports.set(generatePorts(getRealPorts(ports), selectedPort));
       } else {
-        this.ports = generatePorts(ports);
+        this.ports.set(generatePorts(ports));
       }
 
       if (ports != null && selectedPort === null) {
         // reset status when doing:
         // 1. loading ports
         // 2. the file doesn't contain the selected Port
-        this.readProgress = 0;
+        this.readProgress.set(0);
         // hide the progress bar and enable the "show chart" button
         this._toggleItems([
           {id: HtmlElement.readFileProgress, status: false},
@@ -586,12 +586,12 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
             this._headerText,
             this._headerKey,
             this._selection,
-            this.tableSource,
+            this.tableSource(),
             this._getHostTitle(port),
             this.uiService.getDisplayItems(this._headerKey, port, this.defaultSelectedItems),
             this._onZoom.bind(this))
             .then(() => {
-              this.readProgress = 0;
+              this.readProgress.set(0);
               // after chart has been created, show the chart area, hide progress bar and enable the "show chart" button
               this._toggleItems([
                 {id: HtmlElement.chartArea, status: true},
@@ -665,8 +665,8 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
           this.data = {};
           this.header.length = 0;
           this.host = 'nameserver history file';
-          this.tableSource = void 0;
-          this.readProgress = 0;
+          this.tableSource.set(void 0);
+          this.readProgress.set(0);
           this.uiService.clearLoadHistoryInfos();
         }
       }
@@ -678,10 +678,10 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
    * @param port the selected port
    */
   private _loadSettingsForSelectionsTable(port: string, service: string): void {
-    this.tableSource = this.uiService.getSelectionTableRows(this._headerKey, port, this.defaultSelectedItems);
+    this.tableSource.set(this.uiService.getSelectionTableRows(this._headerKey, port, this.defaultSelectedItems));
     this._updateServiceHeader(port, service);
     this._selection = new SelectionModel(true, []);
-    this.tableSource.forEach(row => {
+    this.tableSource().forEach(row => {
       if (this.uiService.getDisplayItems(this._headerKey, port, this.defaultSelectedItems).includes(row.KPI)) {
         this._selection.select(row);
       }
@@ -694,7 +694,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
    *if topology is imported, it will be: Name Server (30001) or Index Server (30040), and so on...
    */
   private _updateServiceHeader(port: string, service: string) {
-    const serviceHeader = this.tableSource.find(ts=> ts[this.kpiColumn] === 'Service' && ts.header);
+    const serviceHeader = this.tableSource().find(ts=> ts[this.kpiColumn] === 'Service' && ts.header);
     if (serviceHeader) {
       serviceHeader[this.kpiColumn] = `${getHANAServiceDisplayName(service) || 'Service'} (${port})`;
     }
@@ -718,14 +718,14 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
           console.error(message);
       }
     }
-    if (this.alertMessage === message) {
+    if (this.alertMessage() === message) {
       // try trigger the change event of the alert.
-      this.alertMessage = void 0;
-      setTimeout(() => this.alertMessage = message, 100);
+      this.alertMessage.set(void 0);
+      setTimeout(() => this.alertMessage.set(message), 100);
     } else {
-      this.alertMessage = message;
+      this.alertMessage.set(message);
     }
-    this.alertType = type;
+    this.alertType.set(type);
   }
 
   /**
@@ -744,7 +744,7 @@ export class NameServerHistoryComponent implements OnChanges, AfterViewInit {
     };
     if (items) {
       items.forEach(item => {
-        this[getVariableNameByTypeId(item.id)] = item.status;
+        (this[getVariableNameByTypeId(item.id)] as WritableSignal<boolean>).set(item.status);
       });
     }
   }

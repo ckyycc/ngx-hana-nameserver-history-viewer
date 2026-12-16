@@ -34,10 +34,11 @@
   [hideMeasureColumns]="hiddenMeasures"
   [maxRowsLimitation]="maxRowsLimitation"
   [showInstruction]="true"
-  [(timezone)]="timezone"
-  [servicePortInfo]="hostPortServiceInfo">
+  [timezone]="timezone()"
+  (timezoneChange)="timezone.set($event)"
+  [servicePortInfo]="hostPortServiceInfo()">
 </ngx-hana-nameserver-history-viewer>
 
-<div class="message-container" *ngIf="alertMessage">
-  <alert [(alertMessage)]="alertMessage" [alertType]="alertType" [alertTimeout]="5000"></alert>
+<div class="message-container" *ngIf="alertMessage()">
+  <alert [alertMessage]="alertMessage()" (alertMessageChange)="alertMessage.set($event)" [alertType]="alertType" [alertTimeout]="5000"></alert>
 </div>

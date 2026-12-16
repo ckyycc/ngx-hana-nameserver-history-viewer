@@ -5,7 +5,7 @@ import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@
   selector: 'instruction',
   templateUrl: './instruction.component.html',
   styleUrls: ['./instruction.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ CommonModule ]
 })
 

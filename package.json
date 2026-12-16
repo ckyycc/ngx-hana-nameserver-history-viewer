@@ -1,6 +1,6 @@
 {
   "name": "ngx-hana-nameserver-history-viewer",
-  "version": "22.0.1",
+  "version": "22.0.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -79,7 +79,6 @@
     "ngx-dropdown-list": "^22.0.0",
     "ngx-selection-table": "^22.0.0",
     "nshviewer-angular-datetime-picker": "^22.0.0",
-    "papaparse": "^5.4.1",
-    "zone.js": "^0.16.0"
+    "papaparse": "^5.4.1"
   }
 }
