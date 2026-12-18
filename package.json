@@ -1,6 +1,6 @@
 {
   "name": "ngx-hana-nameserver-history-viewer",
-  "version": "22.0.2",
+  "version": "22.0.3",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -56,21 +56,12 @@
     "istanbul-lib-instrument": "^6.0.3",
     "jsdom": "^31.3.0",
     "ng-packagr": "^22.3.0",
-    "ngx-dropdown-list": "^22.0.0",
-    "ngx-selection-table": "^22.0.0",
-    "nshviewer-angular-datetime-picker": "^22.0.0",
     "ts-node": "^10.9.2",
     "tslib": "^2.8.1",
     "typescript": "^6.0.3",
     "vitest": "^5.0.0"
   },
-  "peerDependencies": {
-    "@angular/animations": "^22.0.0",
-    "@angular/cdk": "^22.0.0",
-    "@angular/common": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/forms": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0",
+  "dependencies": {
     "@date-fns/tz": "^1.4.1",
     "chart.js": "4.5.1",
     "chartjs-adapter-date-fns": "^3.0.0",
@@ -80,5 +71,13 @@
     "ngx-selection-table": "^22.0.0",
     "nshviewer-angular-datetime-picker": "^22.0.0",
     "papaparse": "^5.4.1"
+  },
+  "peerDependencies": {
+    "@angular/animations": "^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0"
   }
 }
