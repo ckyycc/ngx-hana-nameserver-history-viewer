@@ -18,7 +18,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
         </span>
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ CommonModule ]
 })
 

@@ -1,4 +1,4 @@
-﻿import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+﻿import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
     templateUrl: './alert.component.html',
     styleUrls: ['./alert.component.scss'],
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CommonModule]
 })
 
@@ -16,7 +16,7 @@ export class AlertComponent implements OnChanges {
   @Input() alertTimeout: number;
   @Output() alertMessageChange = new EventEmitter<string>();
 
-  message: string;
+  message = signal<string | undefined>(undefined);
   private _timeout: any;
   ngOnChanges(changes: SimpleChanges) {
     if (changes['alertMessage']) {
@@ -25,7 +25,7 @@ export class AlertComponent implements OnChanges {
   }
 
   private _setMessage(msgString: string) {
-    this.message = void 0;
+    this.message.set(void 0);
     if (msgString && msgString.length > 0) {
       this._showMessage(msgString);
       this._setTimeout();
@@ -33,7 +33,7 @@ export class AlertComponent implements OnChanges {
   }
 
   private _showMessage(msgString: string) {
-    setTimeout(() => this.message = msgString, 100);
+    setTimeout(() => this.message.set(msgString), 100);
   }
 
   private _setTimeout() {

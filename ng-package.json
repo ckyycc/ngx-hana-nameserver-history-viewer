@@ -1,6 +1,17 @@
 {
   "$schema": "./node_modules/ng-packagr/ng-package.schema.json",
-  "lib":{
+  "allowedNonPeerDependencies": [
+    "@date-fns/tz",
+    "chart.js",
+    "chartjs-adapter-date-fns",
+    "chartjs-plugin-zoom",
+    "date-fns",
+    "ngx-dropdown-list",
+    "ngx-selection-table",
+    "nshviewer-angular-datetime-picker",
+    "papaparse"
+  ],
+  "lib": {
     "entryFile": "public-api.ts"
   }
 }

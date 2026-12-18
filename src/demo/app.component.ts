@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, signal} from '@angular/core';
 import {getAbbreviationAndOffset, getLocalStorage, getTimeZoneFromTopology, setLocalStorage, TimeZoneAbbrOffset, parseHostPortServices, parseTopologyJson} from './demo-util';
 import {DemoService} from './demo-service';
 import {Alert} from '../nameserver-history-viewer/types';
@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./app.component.scss'],
   standalone: true,
   imports: [ CommonModule, AlertComponent, DropdownListComponent, NameServerHistoryComponent ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ DemoService ],
 })
 
@@ -62,12 +62,12 @@ export class AppComponent implements OnInit {
   /**
    * timezone string
    */
-  timezone: string;
+  timezone = signal<string | undefined>(undefined);
 
   /**
    * alert message content
    */
-  alertMessage: string;
+  alertMessage = signal<string | undefined>(undefined);
 
   /**
    * alert message type
@@ -77,7 +77,7 @@ export class AppComponent implements OnInit {
   /**
    * host service port info
    */
-  hostPortServiceInfo: any;
+  hostPortServiceInfo = signal<any>(undefined);
 
   constructor(private service: DemoService) {}
 
@@ -137,9 +137,9 @@ export class AppComponent implements OnInit {
   private _processFileContent(fileContent: string): void {
     const { hosts, timezone } = this._parseFileContent(fileContent);
     
-    this.hostPortServiceInfo = hosts;
-    console.log(this.hostPortServiceInfo);
-    
+    this.hostPortServiceInfo.set(hosts);
+    console.log(this.hostPortServiceInfo());
+
     this._updateTimezone(timezone.abbreviation, timezone.offset);
   }
 
@@ -171,8 +171,8 @@ export class AppComponent implements OnInit {
   private _updateTimezone(abbreviation: string, offset: number): void {
     const timezone = getTimeZoneFromTopology(abbreviation, offset, this.service.timezoneAbbrMappings);
     if (timezone?.length > 0) {
-      this.timezone = timezone;
-      this._showMessage(Alert.info, `Timezone is changed to ${this.timezone} based on (${abbreviation}, ${offset * 3600})`);
+      this.timezone.set(timezone);
+      this._showMessage(Alert.info, `Timezone is changed to ${this.timezone()} based on (${abbreviation}, ${offset * 3600})`);
     } else {
       this._showMessage(Alert.warning,
         'Can not find the timezone information from the provided file, please choose correct "topology.txt" or "nameserver_topology_<host>.json" from full system dump.');
@@ -197,12 +197,12 @@ export class AppComponent implements OnInit {
           console.error(message);
       }
     }
-    if (this.alertMessage === message) {
+    if (this.alertMessage() === message) {
       // try trigger the change event of the alert.
-      this.alertMessage = void 0;
-      setTimeout(() => this.alertMessage = message, 100);
+      this.alertMessage.set(void 0);
+      setTimeout(() => this.alertMessage.set(message), 100);
     } else {
-      this.alertMessage = message;
+      this.alertMessage.set(message);
     }
     this.alertType = type;
   }
