@@ -1,6 +1,6 @@
 {
   "name": "ngx-hana-nameserver-history-viewer",
-  "version": "22.0.3",
+  "version": "22.0.4",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
